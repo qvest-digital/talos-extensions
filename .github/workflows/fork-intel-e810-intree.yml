@@ -32,6 +32,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    outputs:
+      tag: ${{ steps.build.outputs.tag }}
     steps:
       - uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
         with:
@@ -61,7 +63,47 @@ jobs:
 
       # PKGS is left at the tag's own pin. amd64 only, matching the
       # package, which the pkgs fork builds for amd64 only.
+      #
+      # bldr takes image labels from the Pkgfile alone, as fixed strings, so
+      # the commit is written into it before the build. TAG is read first,
+      # as the Makefile's default would see the edited tree as dirty.
       - name: build and push intel-e810-intree
+        id: build
         run: |
+          TAG=$(git describe --tag --always --match 'v[0-9]*')
+          label="  org.opencontainers.image.revision: ${GITHUB_SHA}"
+          sed -i "/^  org.opencontainers.image.source: /a\\${label}" Pkgfile
+          grep -qxF "${label}" Pkgfile
           make intel-e810-intree PUSH=true PLATFORM=linux/amd64 \
-            USERNAME=${{ github.repository_owner }}
+            USERNAME=${{ github.repository_owner }} TAG="${TAG}"
+          image=$(jq -r '."image.name"' _out/intel-e810-intree.metadata.json)
+          tag="${image##*/}"
+          echo "tag=${tag/:/\/}" >> "${GITHUB_OUTPUT}"
+
+  # The git tag keeps the commit a push was built from reachable once the
+  # branch moves or is deleted. A job of its own writes it: docker login
+  # stores the build job's token where the build's tools can read it, so
+  # only this job's token may write to the repository.
+  tag:
+    needs: build
+    if: needs.build.outputs.tag != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: tag the commit intel-e810-intree was built from
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.build.outputs.tag }}
+        run: |
+          if ! err=$(gh api "repos/${GITHUB_REPOSITORY}/git/refs" \
+              -f ref="refs/tags/${TAG}" -f sha="${GITHUB_SHA}" 2>&1 >/dev/null); then
+            # A rerun of the same commit finds its tag in place.
+            sha=$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/tags/${TAG}" \
+              --jq .object.sha) || { echo "${err}"; exit 1; }
+            if [ "${sha}" != "${GITHUB_SHA}" ]; then
+              echo "::error::${TAG} points at ${sha}, not ${GITHUB_SHA}"
+              exit 1
+            fi
+          fi
+          echo "${GITHUB_SHA} tagged ${TAG}"
