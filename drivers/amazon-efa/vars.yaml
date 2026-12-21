@@ -2,4 +2,4 @@
 VERSION: "{{ .EFA_VERSION }}-{{ .BUILD_ARG_TAG }}"
 TIER: "contrib"
 # the efa-pkg build, a build of the PKGS tag; each build of the fork is pushed under that tag
-EFA_PKG_REF: sha256:3279f6005f4d2006f774adf0ce804e4c851a27bd407d5857bc9fd719c78f61e6
+EFA_PKG_REF: sha256:0325f37fbed6d16b2b1098fee84ff2b518336764fc8b7a264d724766437a1ad9

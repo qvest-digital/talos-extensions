@@ -2,4 +2,4 @@
 VERSION: "{{ .MXLFS_VERSION }}-{{ .BUILD_ARG_TAG }}"
 TIER: "contrib"
 # the mxlfs-pkg build, a build of the PKGS tag; each build of the fork is pushed under that tag
-MXLFS_PKG_REF: sha256:1352309a6dcc86b2e5f1417a5239aa3c948f1a56205c6d2f2d1ba55b0b6f0f5c
+MXLFS_PKG_REF: sha256:f79971229894edd7d5c1b878c739adf8446e9864ee877c8014bd03358a0d1257
