@@ -41,4 +41,4 @@ vars:
   QEMU_SHA512: f30b36800b44ac0370e63341a8c5591019648a78d5929e18b0177873c0b6e4a0cbbddc069337cb06a3b5d20d15779c9b9786d0a92073c421fb07ae14a67d4646
 
 labels:
-  org.opencontainers.image.source: https://github.com/siderolabs/extensions
+  org.opencontainers.image.source: https://github.com/qvest-digital/talos-extensions

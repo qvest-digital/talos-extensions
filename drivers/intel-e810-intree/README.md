@@ -10,6 +10,18 @@ against this `ice`.
 The handler has had no upstream review. The in-tree VF interface has no
 `VIRTCHNL_VF_LARGE_NUM_QPAIRS`, so a VF has at most 16 queue pairs.
 
+## Source and licence
+
+`ice` is GPL-2.0-only, `irdma` GPL-2.0-only OR Linux-OpenIB.
+`intel-e810-intree-pkg` in
+[qvest-digital/talos-pkgs](https://github.com/qvest-digital/talos-pkgs) builds
+both from the kernel source of that repository's pkgs revision with the
+patches in `intel-e810-intree-pkg/patches`; `vars.yaml` pins the package by
+digest. The fork workflows of both repositories label each image they
+publish with the commit it was built from
+(`org.opencontainers.image.revision`) and tag that commit with the image's
+name.
+
 ## Installation
 
 See [Installing Extensions](https://github.com/siderolabs/extensions#installing-extensions).
